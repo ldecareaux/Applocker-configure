@@ -1,5 +1,22 @@
 Set-StrictMode -Version Latest
 
+function Get-ObjectPropertyValue {
+    param(
+        [Parameter(Mandatory)]
+        [object]$InputObject,
+
+        [Parameter(Mandatory)]
+        [string]$PropertyName
+    )
+
+    $property = $InputObject.PSObject.Properties[$PropertyName]
+    if ($property) {
+        return $property.Value
+    }
+
+    return $null
+}
+
 function New-InventoryRecord {
     param(
         [string]$Name,
@@ -93,22 +110,27 @@ function Get-RegistryApplicationInventory {
     }
 
     $inventory = foreach ($item in $results) {
-        if (-not $item.DisplayName) {
+        $displayName = Get-ObjectPropertyValue -InputObject $item -PropertyName 'DisplayName'
+        if ([string]::IsNullOrWhiteSpace([string]$displayName)) {
             continue
         }
 
+        $displayIcon = Get-ObjectPropertyValue -InputObject $item -PropertyName 'DisplayIcon'
+        $installLocation = Get-ObjectPropertyValue -InputObject $item -PropertyName 'InstallLocation'
+        $publisher = Get-ObjectPropertyValue -InputObject $item -PropertyName 'Publisher'
+        $displayVersion = Get-ObjectPropertyValue -InputObject $item -PropertyName 'DisplayVersion'
         $candidatePath = $null
-        if ($item.DisplayIcon) {
-            $candidatePath = ($item.DisplayIcon -split ',')[0].Trim('"')
+        if ($displayIcon) {
+            $candidatePath = ($displayIcon -split ',')[0].Trim('"')
         }
-        elseif ($item.InstallLocation -and (Test-Path -LiteralPath $item.InstallLocation)) {
-            $candidatePath = $item.InstallLocation
+        elseif ($installLocation -and (Test-Path -LiteralPath $installLocation)) {
+            $candidatePath = $installLocation
         }
 
         New-InventoryRecord `
-            -Name $item.DisplayName `
-            -Publisher $item.Publisher `
-            -Version $item.DisplayVersion `
+            -Name $displayName `
+            -Publisher $publisher `
+            -Version $displayVersion `
             -Path $candidatePath `
             -FileType 'InstalledApplication' `
             -Source 'Registry' `
