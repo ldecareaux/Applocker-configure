@@ -165,12 +165,12 @@ function Append-Notes {
 
     $existing = $State.Controls.NotesTextBox.Text
     $newText = ($Lines -join [Environment]::NewLine)
-    $State.Controls.NotesTextBox.Text = if ($existing) {
-        $existing + [Environment]::NewLine + [Environment]::NewLine + $newText
+    $notesText = $newText
+    if ($existing) {
+        $notesText = $existing + [Environment]::NewLine + [Environment]::NewLine + $newText
     }
-    else {
-        $newText
-    }
+
+    $State.Controls.NotesTextBox.Text = $notesText
 }
 
 function Invoke-DiscoveryFromUi {
@@ -179,7 +179,12 @@ function Invoke-DiscoveryFromUi {
         [switch]$DemoMode
     )
 
-    Set-StatusMessage -State $State -Message (if ($DemoMode) { 'Loading demo inventory...' } else { 'Running live discovery...' })
+    $statusMessage = 'Running live discovery...'
+    if ($DemoMode) {
+        $statusMessage = 'Loading demo inventory...'
+    }
+
+    Set-StatusMessage -State $State -Message $statusMessage
     $result = Get-ApplicationInventory -DemoMode:$DemoMode -LogFile $State.Environment.LogFile
     Update-ProjectApplications -Project $State.Project -Applications $result.Applications -Summary $result.Summary | Out-Null
     Append-Notes -State $State -Lines $result.Summary.Notes
