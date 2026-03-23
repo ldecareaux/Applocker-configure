@@ -136,6 +136,9 @@ if (-not $allowAllPolicy) {
     throw "AllowAll.xml was not found under the Windows Code Integrity example policy folder."
 }
 
+$workingAllowAllPolicy = Join-Path ([System.IO.Path]::GetDirectoryName($OutputPath)) "AllowAll-working.xml"
+Copy-Item -Path $allowAllPolicy -Destination $workingAllowAllPolicy -Force
+
 $lockedPaths = Get-Content -Path $InputJsonPath -Raw | ConvertFrom-Json
 if (-not $lockedPaths -or $lockedPaths.Count -eq 0) {
     throw "No locked executable paths were supplied."
@@ -153,7 +156,7 @@ if (-not $denyRules -or $denyRules.Count -eq 0) {
     throw "No valid App Control deny rules were created."
 }
 
-Merge-CIPolicy -PolicyPaths $allowAllPolicy -OutputFilePath $OutputPath -Rules $denyRules | Out-Null
+Merge-CIPolicy -PolicyPaths $workingAllowAllPolicy -OutputFilePath $OutputPath -Rules $denyRules | Out-Null
 Set-CIPolicyIdInfo -FilePath $OutputPath -PolicyName $PolicyName -ResetPolicyID | Out-Null
 Set-RuleOption -FilePath $OutputPath -Option 3 -Delete | Out-Null
 """
@@ -175,6 +178,7 @@ def export_appcontrol_policy_xml(locked_apps: list[dict], destination: Path, pol
         temp_path = Path(temp_dir)
         input_json_path = temp_path / "locked_paths.json"
         script_path = temp_path / "export_appcontrol_policy.ps1"
+        generated_output_path = temp_path / "appcontrol-policy.xml"
 
         input_json_path.write_text(json.dumps(locked_paths, indent=2), encoding="utf-8")
         script_path.write_text(build_appcontrol_export_script(), encoding="utf-8")
@@ -190,7 +194,7 @@ def export_appcontrol_policy_xml(locked_apps: list[dict], destination: Path, pol
                 "-InputJsonPath",
                 str(input_json_path),
                 "-OutputPath",
-                str(destination),
+                str(generated_output_path),
                 "-PolicyName",
                 policy_name,
             ],
@@ -202,3 +206,15 @@ def export_appcontrol_policy_xml(locked_apps: list[dict], destination: Path, pol
         if result.returncode != 0:
             detail = (result.stderr or result.stdout or "Unknown PowerShell error").strip()
             raise PolicyExportError(f"App Control policy export failed: {detail}")
+
+        if not generated_output_path.exists():
+            raise PolicyExportError("App Control policy export finished without creating the XML output file.")
+
+        try:
+            if destination.exists():
+                destination.unlink()
+            shutil.copyfile(generated_output_path, destination)
+        except PermissionError as exc:
+            raise PolicyExportError(
+                f"App Control policy XML was generated but could not be saved to {destination}: {exc}"
+            ) from exc
