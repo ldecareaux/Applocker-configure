@@ -1,0 +1,73 @@
+{
+  "ProjectName": "ExportSmoke",
+  "GeneratedOn": "2026-03-23T14:26:45.2000325-05:00",
+  "PolicyType": "AppLocker",
+  "PolicyMode": "DenyList",
+  "AssignmentScope": "Computer policy deployment through Intune or GPO; rule user/group scoping occurs inside AppLocker rules.",
+  "EnforcementScope": "Per-device policy with per-rule user/group filtering.",
+  "AllowedCount": 1,
+  "BlockedCount": 1,
+  "AllowedApps": [
+    {
+      "Id": "5edbff84-cbc4-4953-809d-85cd1abfe218",
+      "Name": "Contoso Payroll",
+      "Publisher": "CN=Contoso LLC, O=Contoso LLC, C=US",
+      "Version": "6.4.1",
+      "Path": "C:\\Program Files\\Contoso\\Payroll\\Payroll.exe",
+      "FileType": "Exe",
+      "SignatureStatus": "Unknown",
+      "CurrentState": "Allow",
+      "RecommendedRuleType": "Path",
+      "RuleTypeUsed": "Path",
+      "Source": [
+        "Demo"
+      ],
+      "PackageFamilyName": "",
+      "IsPackagedApp": false,
+      "HashSha256": null,
+      "Notes": ""
+    }
+  ],
+  "BlockedApps": [
+    {
+      "Name": "Fabrikam Browser Helper",
+      "Path": "C:\\Program Files\\Fabrikam\\Helper\\Helper.dll",
+      "Publisher": "CN=Fabrikam, O=Fabrikam, C=US",
+      "PolicyType": "AppLocker",
+      "RuleType": "Path",
+      "IntendedScope": "Rule can target specific users/groups, but AppLocker is still applied as a computer policy.",
+      "ReasonForBlock": "Administrator selected Block."
+    }
+  ],
+  "ValidationResults": [
+    {
+      "Severity": "Error",
+      "Category": "Platform",
+      "Message": "This application is designed for Windows. Non-Windows hosts can only use demo data and offline editing.",
+      "Recommendation": "Run the UI and final export on a Windows authoring workstation."
+    },
+    {
+      "Severity": "Warning",
+      "Category": "Privileges",
+      "Message": "The current session is not elevated. Some discovery sources and final policy deployment actions require Administrator rights.",
+      "Recommendation": "Run PowerShell elevated for live discovery, all-user packaged app inventory, and local validation."
+    },
+    {
+      "Severity": "Info",
+      "Category": "AppLockerXml",
+      "Message": "AppLocker XML parsed successfully.",
+      "Recommendation": "Proceed to test deployment in AuditOnly or a pilot OU/device group."
+    }
+  ],
+  "Warnings": [
+    "The current session is not elevated. Some discovery sources and final policy deployment actions require Administrator rights."
+  ],
+  "Errors": [
+    "This application is designed for Windows. Non-Windows hosts can only use demo data and offline editing."
+  ],
+  "BuildNotes": [
+    "Publisher rules are preferred when signatures are available.",
+    "Hash rules are used for unsigned files when a stable file sample exists.",
+    "Path rules are reserved for baseline and last-resort portability cases."
+  ]
+}

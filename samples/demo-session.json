@@ -1,0 +1,79 @@
+{
+  "ProjectName": "DemoAppControlProject",
+  "CreatedOn": "2026-03-23T00:00:00",
+  "ModifiedOn": "2026-03-23T00:00:00",
+  "Environment": {
+    "IsWindows": true,
+    "OsCaption": "Windows 11 Enterprise",
+    "WindowsEdition": "Enterprise",
+    "WindowsVersion": "24H2",
+    "WindowsBuild": "26100",
+    "PowerShellVersion": "5.1.22621.2506",
+    "PowerShellEdition": "Desktop",
+    "IsAdministrator": true,
+    "AppLockerSupported": true,
+    "AppLockerCmdletsAvailable": true,
+    "WDACSupported": true,
+    "WDACCmdletsAvailable": true
+  },
+  "Settings": {
+    "PolicyType": "AppLocker",
+    "PolicyMode": "DenyList",
+    "EnforcementMode": "AuditOnly",
+    "AppLockerTargetName": "Everyone",
+    "AppLockerTargetSid": "S-1-1-0",
+    "WDACBasePolicyPath": "",
+    "ExportRoot": "",
+    "Notes": []
+  },
+  "Applications": [
+    {
+      "Id": "11111111-1111-1111-1111-111111111111",
+      "Name": "Contoso Payroll",
+      "Publisher": "CN=Contoso LLC, O=Contoso LLC, C=US",
+      "Version": "6.4.1",
+      "Path": "C:\\Program Files\\Contoso\\Payroll\\Payroll.exe",
+      "FileType": "Exe",
+      "SignatureStatus": "Valid",
+      "CurrentState": "Allow",
+      "RecommendedRuleType": "Publisher",
+      "RuleTypeUsed": "Publisher",
+      "Source": [
+        "Demo"
+      ],
+      "PackageFamilyName": null,
+      "IsPackagedApp": false,
+      "HashSha256": null,
+      "Notes": "Discovered from demo inventory."
+    },
+    {
+      "Id": "22222222-2222-2222-2222-222222222222",
+      "Name": "Legacy VBScript Login",
+      "Publisher": "Unsigned",
+      "Version": "1.0.0",
+      "Path": "C:\\ProgramData\\Contoso\\Scripts\\Login.vbs",
+      "FileType": "Script",
+      "SignatureStatus": "Unknown",
+      "CurrentState": "Block",
+      "RecommendedRuleType": "Hash",
+      "RuleTypeUsed": "Hash",
+      "Source": [
+        "Demo"
+      ],
+      "PackageFamilyName": null,
+      "IsPackagedApp": false,
+      "HashSha256": "DEMOHASH",
+      "Notes": "Discovered from demo inventory."
+    }
+  ],
+  "LastDiscoverySummary": {
+    "Total": 2,
+    "DiscoveryMode": "Demo",
+    "Notes": [
+      "Demo session."
+    ]
+  },
+  "LastValidation": [],
+  "LastBuild": null,
+  "LastExport": null
+}

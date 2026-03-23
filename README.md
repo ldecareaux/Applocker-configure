@@ -1,132 +1,185 @@
-# App Lock Configurator
+# Application Control Policy Designer
 
-## Architecture Overview
+## 1. Solution architecture
 
-App Lock Configurator is a transparent Windows 10/11 desktop utility built in Python with PySide6. It scans the machine for installed applications, lets the user choose executables to protect, stores configuration in JSON, and monitors running processes. When a locked application starts, the UI prompts for the locally configured PIN/password. If the secret is not provided or is incorrect, the process is terminated using standard local process management APIs.
+This project is a modular PowerShell application with a WPF GUI for enterprise authoring of:
 
-On Windows, runtime data is stored in `%LOCALAPPDATA%\AppLockConfigurator\`. In non-Windows development environments, the fallback path is `runtime_data/` under the project root.
+- WDAC / App Control for Business policies
+- AppLocker policies
 
-### Main Components
+Core design points:
 
-- `main.py`: application entry point that initializes logging, config storage, and the main window.
-- `app_lock_configurator/scanner.py`: scans uninstall registry keys, Start Menu shortcuts, and common install folders.
-- `app_lock_configurator/config_manager.py`: loads, validates, saves, imports, and exports JSON configuration.
-- `app_lock_configurator/auth.py`: handles salted password hashing and verification.
-- `app_lock_configurator/process_monitor.py`: polls running processes and emits events when locked executables appear.
-- `app_lock_configurator/policy_exporter.py`: exports Group Policy AppLocker XML and generates App Control for Business XML through Microsoft ConfigCI cmdlets.
-- `app_lock_configurator/ui/main_window.py`: searchable table UI, config actions, logging pane, and unlock flow.
-- `setup.ps1`: idempotent bootstrap script for installing Python, creating the virtual environment, installing dependencies, verifying the environment, and launching the app.
+- `Discovery` collects installed apps, executable files, scripts, installers, Start Menu targets, and packaged apps where practical.
+- `PolicyEngine` maintains the project/session state and converts admin selections into a build request.
+- `AppLockerPolicy` generates AppLocker XML with user/group SID-aware rules.
+- `WDACPolicy` generates WDAC rule manifests and, when Microsoft WDAC cmdlets are available on Windows, compiles deployable XML and `.cip` output.
+- `Validation` performs preflight checks, XML checks, and export readiness checks.
+- `Export` produces deployment-ready packages with artifacts, reports, saved session data, and deployment instructions.
+- `Reporting` writes blocked-app and full-app inventories to CSV and JSON.
+- `UiController` hosts the WPF UI and connects the controls to the modular backend.
 
-## Folder Structure
+Enterprise targeting model:
+
+- AppLocker:
+  - Assignment target: device/computer delivery through Intune or GPO.
+  - Enforcement scope: computer receives the policy, but rules can target specific users/groups by SID.
+  - Best fit when you need differentiated behavior for users or groups on the same device.
+- WDAC / App Control for Business:
+  - Assignment target: device groups, OUs, or other device-scoped deployment collections.
+  - Enforcement scope: machine-wide.
+  - Best fit when you need stronger device-wide code integrity control.
+
+Important honesty statement:
+
+- This tool cannot guarantee discovery of every single app or binary on a PC.
+- It inventories practical enterprise-relevant sources, but transient binaries, unpacked payloads, user-created portable tools, mapped network executables, and short-lived installers may still escape discovery.
+
+## 2. Folder structure
 
 ```text
-applocker/
-├── app_lock_configurator/
-│   ├── __init__.py
-│   ├── auth.py
-│   ├── config_manager.py
-│   ├── constants.py
-│   ├── logger.py
-│   ├── models.py
-│   ├── policy_exporter.py
-│   ├── process_monitor.py
-│   ├── scanner.py
-│   ├── tests/
-│   │   ├── test_auth.py
-│   │   ├── test_config_manager.py
-│   │   ├── test_policy_exporter.py
-│   │   └── test_scanner.py
-│   └── ui/
-│       ├── __init__.py
-│       ├── auth_dialogs.py
-│       └── main_window.py
-├── config.sample.json
-├── main.py
-├── README.md
-├── requirements.txt
-├── runtime_data/
-└── setup.ps1
+AppLockerPolicyDesigner.ps1
+README.md
+docs/
+  DeploymentModels.md
+  SecurityNotes.md
+samples/
+  demo-session.json
+src/
+  Modules/
+    AppLockerPolicy.psm1
+    Common.psm1
+    Deployment.psm1
+    Discovery.psm1
+    Export.psm1
+    PolicyEngine.psm1
+    Reporting.psm1
+    UiController.psm1
+    Validation.psm1
+    WDACPolicy.psm1
+  UI/
+    MainWindow.xaml
 ```
 
-## Setup Instructions
+## 3. Full PowerShell code for every file
 
-### PowerShell Bootstrap
+All code is included in the repository files above. The main entry point is:
 
-Run this from Windows PowerShell in the project folder:
+- [AppLockerPolicyDesigner.ps1](/home/liam/project/nomma/applocker/AppLockerPolicyDesigner.ps1)
+
+The backend modules are here:
+
+- [Common.psm1](/home/liam/project/nomma/applocker/src/Modules/Common.psm1)
+- [Discovery.psm1](/home/liam/project/nomma/applocker/src/Modules/Discovery.psm1)
+- [PolicyEngine.psm1](/home/liam/project/nomma/applocker/src/Modules/PolicyEngine.psm1)
+- [AppLockerPolicy.psm1](/home/liam/project/nomma/applocker/src/Modules/AppLockerPolicy.psm1)
+- [WDACPolicy.psm1](/home/liam/project/nomma/applocker/src/Modules/WDACPolicy.psm1)
+- [Validation.psm1](/home/liam/project/nomma/applocker/src/Modules/Validation.psm1)
+- [Reporting.psm1](/home/liam/project/nomma/applocker/src/Modules/Reporting.psm1)
+- [Deployment.psm1](/home/liam/project/nomma/applocker/src/Modules/Deployment.psm1)
+- [Export.psm1](/home/liam/project/nomma/applocker/src/Modules/Export.psm1)
+- [UiController.psm1](/home/liam/project/nomma/applocker/src/Modules/UiController.psm1)
+
+The WPF XAML is here:
+
+- [MainWindow.xaml](/home/liam/project/nomma/applocker/src/UI/MainWindow.xaml)
+
+## 4. Run instructions
+
+Run on a Windows authoring workstation with PowerShell and WPF support:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
-.\setup.ps1
+.\AppLockerPolicyDesigner.ps1
 ```
 
-To prepare the environment without launching the app:
+Demo mode:
 
 ```powershell
-.\setup.ps1 -SkipLaunch
+.\AppLockerPolicyDesigner.ps1 -DemoMode
 ```
 
-### Manual Setup
+Load a saved session:
 
 ```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe .\main.py
+.\AppLockerPolicyDesigner.ps1 -ProjectPath .\sessions\example.json
 ```
 
-## Build Instructions
+Recommended runtime conditions:
 
-Build a standalone Windows executable with PyInstaller:
+- Run elevated for full discovery and validation.
+- Use Windows Enterprise/Education/Server for AppLocker authoring and enterprise testing.
+- Use a supported Windows authoring device with WDAC cmdlets for direct WDAC XML/CIP compilation.
 
-```powershell
-.\.venv\Scripts\python.exe -m PyInstaller `
-  --name "App Lock Configurator" `
-  --noconsole `
-  --windowed `
-  --clean `
-  --onedir `
-  --add-data "config.sample.json;." `
-  .\main.py
-```
+## 5. Deployment instructions for Intune and AD/GPO
 
-The packaged app will be placed under `dist\App Lock Configurator\`.
+See:
 
-## Automated Tests
+- [DeploymentModels.md](/home/liam/project/nomma/applocker/docs/DeploymentModels.md)
 
-Run the core automated tests:
+Short version:
 
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s app_lock_configurator/tests -v
-```
+- AppLocker can be delivered through Intune or GPO to devices, with per-rule user/group SIDs controlling which users are affected.
+- WDAC must be assigned to devices and is enforced machine-wide after delivery.
+- If user-group differentiated control is a hard requirement on shared devices, prefer AppLocker over WDAC for that specific control plane.
 
-## XML Policy Export
+## 6. Validation steps
 
-- `Export AppLocker XML` writes an AppLocker executable-rule policy that you can import into local or Group Policy AppLocker management.
-- `Export App Control XML` generates a WDAC/App Control for Business XML policy by calling the built-in Windows `ConfigCI` PowerShell cmdlets and merging the selected deny rules into Microsoft's `AllowAll.xml` example base policy.
-- These Windows policy exports do not preserve the desktop app's PIN-based unlock prompt. After import, Windows enforces the deny rules directly.
+1. Run discovery and review normalized inventory.
+2. Choose `AppLocker` or `WDAC`.
+3. Choose `DenyList` or `AllowList`.
+4. Keep initial pilot in `AuditOnly`.
+5. Use `Validate`.
+6. Review notes, warnings, conflicts, and blocked-app output.
+7. Export the package and pilot in Intune or a test OU/device group.
 
-## Manual Test Checklist
+## 7. Known limitations and security notes
 
-1. Launch the app and confirm the app list populates from registry and/or Start Menu items.
-2. Search for a known installed application and confirm the table filters correctly.
-3. Mark one or more apps as locked, save, close the app, relaunch, and confirm selections persist.
-4. Set a new master PIN/password and verify that an invalid confirmation is rejected.
-5. Start monitoring, launch a locked application, and confirm an unlock dialog appears.
-6. Enter the correct PIN/password and confirm the locked application stays open for the current App Lock Configurator session.
-7. Launch the same locked application again during the same session and confirm it remains allowed.
-8. Clear session unlocks, launch the same locked app again, and confirm a fresh unlock prompt appears.
-9. Launch a locked app and press Cancel; confirm the target process is terminated.
-10. Launch a locked app and enter the wrong secret; confirm the target process is terminated.
-11. Export the config, delete `%LOCALAPPDATA%\AppLockConfigurator\config.json`, import the exported file, and confirm the settings return.
-12. Export AppLocker XML and confirm the file contains executable deny rules for the selected apps.
-13. Export App Control XML on Windows and confirm the file is produced without PowerShell/ConfigCI errors.
-14. Open the log pane, trigger success and failure cases, and confirm readable log entries are written.
-15. Add or keep a config entry for a missing executable path and confirm it is preserved instead of being silently discarded.
+See:
 
-## Known Limitations
+- [SecurityNotes.md](/home/liam/project/nomma/applocker/docs/SecurityNotes.md)
 
-- Start Menu shortcut resolution depends on `pywin32`, which is only installed on Windows.
-- Common-directory scanning is intentionally conservative and may not find every executable in large or unusual installations.
-- Session unlocks are stored in memory for the lifetime of the configurator process; restarting the app clears them.
-- Some protected or elevated processes may not expose an executable path or may resist termination due to Windows permissions.
-- Exported AppLocker and App Control XML policies are OS-level enforcement artifacts. They block execution directly and cannot offer the app's interactive PIN unlock flow after deployment.
+Highlights:
+
+- Discovery is best effort, not perfect.
+- WDAC cannot truly enforce by user group.
+- Path rules are last resort only.
+- WDAC allow-list rollouts should start from a known base policy and dependency-tested pilot set.
+
+## 8. How blocked apps are determined
+
+Blocked apps are the inventory entries whose `CurrentState` is set to `Block`.
+
+The final blocked-app report shows:
+
+- Name
+- Path
+- Publisher
+- Policy type
+- Rule type
+- Intended scope
+- Reason for block
+
+Determinism notes:
+
+- AppLocker blocked results are closer to deterministic when the rule identity is clear and the targeted SID is correct.
+- WDAC blocked results are strongly affected by the active base policy and runtime dependency graph.
+- This tool provides the best deterministic pre-deployment answer possible from selected policy intent plus file identity, but runtime enforcement still depends on the final endpoint policy state.
+
+## 9. How user-group targeting works for AppLocker vs WDAC
+
+AppLocker:
+
+- Supports `UserOrGroupSid` inside rules.
+- Practical model: deploy the AppLocker XML to devices, but scope the actual rule effect to specific users/groups.
+- Best enterprise use case: shared workstations, kiosk-like user segmentation, or departmental user restrictions.
+
+WDAC:
+
+- Does not provide equivalent per-user rule enforcement.
+- Practical model: assign policies to device groups only and treat them as device-wide controls.
+- If deployment is targeted to a subset of devices, that is assignment targeting, not per-user enforcement.
+
+Reference material:
+
+- Microsoft Learn AppLocker docs: https://learn.microsoft.com/windows/security/application-security/application-control/app-control-for-business/applocker/
+- Microsoft Learn App Control for Business docs: https://learn.microsoft.com/windows/security/application-security/application-control/app-control-for-business/

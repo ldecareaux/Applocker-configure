@@ -1,0 +1,20 @@
+{
+  "PolicyName": "SmokeTest",
+  "PolicyType": "WDAC",
+  "PolicyMode": "DenyList",
+  "EnforcementMode": "AuditOnly",
+  "BasePolicyPaths": [],
+  "RuleSpecs": {
+    "Name": "Fabrikam Browser Helper",
+    "Path": "C:\\Program Files\\Fabrikam\\Helper\\Helper.dll",
+    "Action": "Block",
+    "Level": "FilePath",
+    "Fallback": "Hash",
+    "RuleTypeUsed": "Path",
+    "Publisher": "CN=Fabrikam, O=Fabrikam, C=US"
+  },
+  "Notes": [
+    "WDAC is enforced at machine scope.",
+    "Deployment assignment can target device groups, but enforcement remains device-wide after policy application."
+  ]
+}

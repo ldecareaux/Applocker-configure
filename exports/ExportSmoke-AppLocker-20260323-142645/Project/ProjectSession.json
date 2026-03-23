@@ -1,0 +1,390 @@
+{
+  "ProjectName": "ExportSmoke",
+  "CreatedOn": "2026-03-23T14:26:44.8686422-05:00",
+  "ModifiedOn": "2026-03-23T14:26:45.0132056-05:00",
+  "Environment": {
+    "IsWindows": false,
+    "OsCaption": "Unix 6.19.8.1",
+    "WindowsEdition": null,
+    "WindowsVersion": null,
+    "WindowsBuild": null,
+    "PowerShellVersion": "7.5.4",
+    "PowerShellEdition": "Core",
+    "IsAdministrator": false,
+    "AppLockerSupported": false,
+    "AppLockerCmdletsAvailable": false,
+    "WDACSupported": false,
+    "WDACCmdletsAvailable": false
+  },
+  "Settings": {
+    "PolicyType": "AppLocker",
+    "PolicyMode": "DenyList",
+    "EnforcementMode": "AuditOnly",
+    "AppLockerTargetName": "Everyone",
+    "AppLockerTargetSid": "S-1-1-0",
+    "WDACBasePolicyPath": null,
+    "ExportRoot": null,
+    "Notes": []
+  },
+  "Applications": [
+    {
+      "Id": "5edbff84-cbc4-4953-809d-85cd1abfe218",
+      "Name": "Contoso Payroll",
+      "Publisher": "CN=Contoso LLC, O=Contoso LLC, C=US",
+      "Version": "6.4.1",
+      "Path": "C:\\Program Files\\Contoso\\Payroll\\Payroll.exe",
+      "FileType": "Exe",
+      "SignatureStatus": "Unknown",
+      "CurrentState": "Allow",
+      "RecommendedRuleType": "Path",
+      "RuleTypeUsed": "Path",
+      "Source": [
+        "Demo"
+      ],
+      "PackageFamilyName": "",
+      "IsPackagedApp": false,
+      "HashSha256": null,
+      "Notes": ""
+    },
+    {
+      "Id": "a6cbe029-14c1-42ec-96c6-600dd29842db",
+      "Name": "Fabrikam Browser Helper",
+      "Publisher": "CN=Fabrikam, O=Fabrikam, C=US",
+      "Version": "3.2.0",
+      "Path": "C:\\Program Files\\Fabrikam\\Helper\\Helper.dll",
+      "FileType": "Dll",
+      "SignatureStatus": "Unknown",
+      "CurrentState": "Block",
+      "RecommendedRuleType": "Path",
+      "RuleTypeUsed": "Path",
+      "Source": [
+        "Demo"
+      ],
+      "PackageFamilyName": "",
+      "IsPackagedApp": false,
+      "HashSha256": null,
+      "Notes": ""
+    },
+    {
+      "Id": "5607f777-b8c0-4282-adf7-bffdeaaf3ff2",
+      "Name": "Legacy VBScript Login",
+      "Publisher": "Unsigned",
+      "Version": "1.0.0",
+      "Path": "C:\\ProgramData\\Contoso\\Scripts\\Login.vbs",
+      "FileType": "Script",
+      "SignatureStatus": "Unknown",
+      "CurrentState": "NotConfigured",
+      "RecommendedRuleType": "Path",
+      "RuleTypeUsed": "Path",
+      "Source": [
+        "Demo"
+      ],
+      "PackageFamilyName": "",
+      "IsPackagedApp": false,
+      "HashSha256": null,
+      "Notes": ""
+    },
+    {
+      "Id": "d4de3573-4b67-41c5-9eff-ff4c8d67962d",
+      "Name": "Wingtip Installer",
+      "Publisher": "Unsigned",
+      "Version": "2.0.0",
+      "Path": "C:\\Installers\\WingtipSetup.msi",
+      "FileType": "Msi",
+      "SignatureStatus": "Unknown",
+      "CurrentState": "NotConfigured",
+      "RecommendedRuleType": "Path",
+      "RuleTypeUsed": "Path",
+      "Source": [
+        "Demo"
+      ],
+      "PackageFamilyName": "",
+      "IsPackagedApp": false,
+      "HashSha256": null,
+      "Notes": ""
+    },
+    {
+      "Id": "7c6dfde8-3600-4814-96fe-597e253ab3c0",
+      "Name": "Microsoft Teams",
+      "Publisher": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+      "Version": "2401.1.0.0",
+      "Path": "C:\\Program Files\\WindowsApps\\MSTeams",
+      "FileType": "PackagedApp",
+      "SignatureStatus": "Unknown",
+      "CurrentState": "NotConfigured",
+      "RecommendedRuleType": "Path",
+      "RuleTypeUsed": "Path",
+      "Source": [
+        "Demo"
+      ],
+      "PackageFamilyName": "MSTeams_8wekyb3d8bbwe",
+      "IsPackagedApp": true,
+      "HashSha256": null,
+      "Notes": ""
+    }
+  ],
+  "LastDiscoverySummary": {
+    "Total": 5,
+    "DiscoveryMode": "Demo",
+    "Notes": [
+      "Demo mode returns representative Win32, script, DLL, MSI, and packaged-app records.",
+      "Real-world discovery is best effort and cannot guarantee every transient or user-profile-scoped binary."
+    ]
+  },
+  "LastValidation": [],
+  "LastBuild": {
+    "PolicyType": "AppLocker",
+    "PolicyMode": "DenyList",
+    "TargetIdentity": {
+      "Name": "Everyone",
+      "Sid": "S-1-1-0",
+      "Resolved": true,
+      "Message": "SID provided directly."
+    },
+    "AssignmentScope": "Computer policy deployment through Intune or GPO; rule user/group scoping occurs inside AppLocker rules.",
+    "EnforcementScope": "Per-device policy with per-rule user/group filtering.",
+    "Xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?><AppLockerPolicy Version=\"1\"><RuleCollection Type=\"Exe\" EnforcementMode=\"AuditOnly\"><FilePathRule Id=\"fa7d165a-583f-4d27-bb4e-dda57b2519a8\" Name=\"Baseline Allow Windows Directory\" Description=\"Safe baseline rule for deny-list authoring.\" UserOrGroupSid=\"S-1-1-0\" Action=\"Allow\"><Conditions><FilePathCondition Path=\"%WINDIR%\\*\" /></Conditions><Exceptions /></FilePathRule><FilePathRule Id=\"8c0dc26b-b469-481a-98e8-2b6b8947d138\" Name=\"Baseline Allow Program Files\" Description=\"Safe baseline rule for deny-list authoring.\" UserOrGroupSid=\"S-1-1-0\" Action=\"Allow\"><Conditions><FilePathCondition Path=\"%PROGRAMFILES%\\*\" /></Conditions><Exceptions /></FilePathRule><FilePathRule Id=\"33c7b411-e2e3-49c0-9767-17caf681f8bf\" Name=\"Baseline Allow Program Files x86\" Description=\"Safe baseline rule for deny-list authoring.\" UserOrGroupSid=\"S-1-1-0\" Action=\"Allow\"><Conditions><FilePathCondition Path=\"%PROGRAMFILES(X86)%\\*\" /></Conditions><Exceptions /></FilePathRule></RuleCollection><RuleCollection Type=\"Msi\" EnforcementMode=\"AuditOnly\"><FilePathRule Id=\"965c940b-2ad7-4332-9ce0-c34aa45c1409\" Name=\"Baseline Allow Windows Installer Cache\" Description=\"Safe baseline rule for deny-list authoring.\" UserOrGroupSid=\"S-1-1-0\" Action=\"Allow\"><Conditions><FilePathCondition Path=\"%WINDIR%\\Installer\\*\" /></Conditions><Exceptions /></FilePathRule></RuleCollection><RuleCollection Type=\"Script\" EnforcementMode=\"AuditOnly\"><FilePathRule Id=\"94d67df6-c15e-4d92-a99c-9f5557d1540b\" Name=\"Baseline Allow Windows Scripts\" Description=\"Safe baseline rule for deny-list authoring.\" UserOrGroupSid=\"S-1-1-0\" Action=\"Allow\"><Conditions><FilePathCondition Path=\"%WINDIR%\\*\" /></Conditions><Exceptions /></FilePathRule><FilePathRule Id=\"e18ecde7-fdb9-4800-93cd-59c72039ca7f\" Name=\"Baseline Allow Program Files Scripts\" Description=\"Safe baseline rule for deny-list authoring.\" UserOrGroupSid=\"S-1-1-0\" Action=\"Allow\"><Conditions><FilePathCondition Path=\"%PROGRAMFILES%\\*\" /></Conditions><Exceptions /></FilePathRule></RuleCollection><RuleCollection Type=\"Appx\" EnforcementMode=\"AuditOnly\"><FilePublisherRule Id=\"7e36b547-5bf3-4004-8380-a6849a2f2b1f\" Name=\"Baseline Allow Packaged Apps\" Description=\"Broad packaged app allow baseline used only in deny-list mode.\" UserOrGroupSid=\"S-1-1-0\" Action=\"Allow\"><Conditions><FilePublisherCondition PublisherName=\"*\" ProductName=\"*\" BinaryName=\"*\"><BinaryVersionRange LowSection=\"0.0.0.0\" HighSection=\"*\" /></FilePublisherCondition></Conditions><Exceptions /></FilePublisherRule></RuleCollection><RuleCollection Type=\"Dll\" EnforcementMode=\"AuditOnly\"><FilePathRule Id=\"12415b5e-53a9-4fea-bb04-0a10142e7012\" Name=\"Deny Fabrikam Browser Helper\" Description=\"Generated by Application Control Policy Designer.\" UserOrGroupSid=\"S-1-1-0\" Action=\"Deny\"><Conditions><FilePathCondition Path=\"C:\\Program Files\\Fabrikam\\Helper\\Helper.dll\" /></Conditions><Exceptions /></FilePathRule></RuleCollection></AppLockerPolicy>",
+    "XmlPath": "/home/liam/project/nomma/applocker/exports/ExportSmoke-AppLocker-20260323-142645/Artifacts/AppLockerPolicy.xml",
+    "BinaryPath": null,
+    "PolicyId": null,
+    "Rules": [
+      {
+        "Id": "fa7d165a-583f-4d27-bb4e-dda57b2519a8",
+        "Action": "Allow",
+        "CollectionType": "Exe",
+        "Name": "Baseline Allow Windows Directory",
+        "Description": "Safe baseline rule for deny-list authoring.",
+        "UserOrGroupSid": "S-1-1-0",
+        "RuleTypeUsed": "Path",
+        "Path": "%WINDIR%\\*",
+        "PortablePath": "%WINDIR%\\*",
+        "Publisher": null,
+        "BinaryName": "*",
+        "VersionLow": "0.0.0.0",
+        "VersionHigh": "*",
+        "HashSha256": null,
+        "SourceFileLength": 0,
+        "SourceFileName": "*",
+        "Application": null
+      },
+      {
+        "Id": "8c0dc26b-b469-481a-98e8-2b6b8947d138",
+        "Action": "Allow",
+        "CollectionType": "Exe",
+        "Name": "Baseline Allow Program Files",
+        "Description": "Safe baseline rule for deny-list authoring.",
+        "UserOrGroupSid": "S-1-1-0",
+        "RuleTypeUsed": "Path",
+        "Path": "%PROGRAMFILES%\\*",
+        "PortablePath": "%PROGRAMFILES%\\*",
+        "Publisher": null,
+        "BinaryName": "*",
+        "VersionLow": "0.0.0.0",
+        "VersionHigh": "*",
+        "HashSha256": null,
+        "SourceFileLength": 0,
+        "SourceFileName": "*",
+        "Application": null
+      },
+      {
+        "Id": "33c7b411-e2e3-49c0-9767-17caf681f8bf",
+        "Action": "Allow",
+        "CollectionType": "Exe",
+        "Name": "Baseline Allow Program Files x86",
+        "Description": "Safe baseline rule for deny-list authoring.",
+        "UserOrGroupSid": "S-1-1-0",
+        "RuleTypeUsed": "Path",
+        "Path": "%PROGRAMFILES(X86)%\\*",
+        "PortablePath": "%PROGRAMFILES(X86)%\\*",
+        "Publisher": null,
+        "BinaryName": "*",
+        "VersionLow": "0.0.0.0",
+        "VersionHigh": "*",
+        "HashSha256": null,
+        "SourceFileLength": 0,
+        "SourceFileName": "*",
+        "Application": null
+      },
+      {
+        "Id": "94d67df6-c15e-4d92-a99c-9f5557d1540b",
+        "Action": "Allow",
+        "CollectionType": "Script",
+        "Name": "Baseline Allow Windows Scripts",
+        "Description": "Safe baseline rule for deny-list authoring.",
+        "UserOrGroupSid": "S-1-1-0",
+        "RuleTypeUsed": "Path",
+        "Path": "%WINDIR%\\*",
+        "PortablePath": "%WINDIR%\\*",
+        "Publisher": null,
+        "BinaryName": "*",
+        "VersionLow": "0.0.0.0",
+        "VersionHigh": "*",
+        "HashSha256": null,
+        "SourceFileLength": 0,
+        "SourceFileName": "*",
+        "Application": null
+      },
+      {
+        "Id": "e18ecde7-fdb9-4800-93cd-59c72039ca7f",
+        "Action": "Allow",
+        "CollectionType": "Script",
+        "Name": "Baseline Allow Program Files Scripts",
+        "Description": "Safe baseline rule for deny-list authoring.",
+        "UserOrGroupSid": "S-1-1-0",
+        "RuleTypeUsed": "Path",
+        "Path": "%PROGRAMFILES%\\*",
+        "PortablePath": "%PROGRAMFILES%\\*",
+        "Publisher": null,
+        "BinaryName": "*",
+        "VersionLow": "0.0.0.0",
+        "VersionHigh": "*",
+        "HashSha256": null,
+        "SourceFileLength": 0,
+        "SourceFileName": "*",
+        "Application": null
+      },
+      {
+        "Id": "965c940b-2ad7-4332-9ce0-c34aa45c1409",
+        "Action": "Allow",
+        "CollectionType": "Msi",
+        "Name": "Baseline Allow Windows Installer Cache",
+        "Description": "Safe baseline rule for deny-list authoring.",
+        "UserOrGroupSid": "S-1-1-0",
+        "RuleTypeUsed": "Path",
+        "Path": "%WINDIR%\\Installer\\*",
+        "PortablePath": "%WINDIR%\\Installer\\*",
+        "Publisher": null,
+        "BinaryName": "*",
+        "VersionLow": "0.0.0.0",
+        "VersionHigh": "*",
+        "HashSha256": null,
+        "SourceFileLength": 0,
+        "SourceFileName": "*",
+        "Application": null
+      },
+      {
+        "Id": "7e36b547-5bf3-4004-8380-a6849a2f2b1f",
+        "Action": "Allow",
+        "CollectionType": "Appx",
+        "Name": "Baseline Allow Packaged Apps",
+        "Description": "Broad packaged app allow baseline used only in deny-list mode.",
+        "UserOrGroupSid": "S-1-1-0",
+        "RuleTypeUsed": "Publisher",
+        "Path": null,
+        "PortablePath": null,
+        "Publisher": "*",
+        "BinaryName": "*",
+        "VersionLow": "0.0.0.0",
+        "VersionHigh": "*",
+        "HashSha256": null,
+        "SourceFileLength": 0,
+        "SourceFileName": "*",
+        "Application": null
+      },
+      {
+        "Id": "12415b5e-53a9-4fea-bb04-0a10142e7012",
+        "Action": "Deny",
+        "CollectionType": "Dll",
+        "Name": "Deny Fabrikam Browser Helper",
+        "Description": "Generated by Application Control Policy Designer.",
+        "UserOrGroupSid": "S-1-1-0",
+        "RuleTypeUsed": "Path",
+        "Path": "C:\\Program Files\\Fabrikam\\Helper\\Helper.dll",
+        "PortablePath": "C:\\Program Files\\Fabrikam\\Helper\\Helper.dll",
+        "Publisher": "CN=Fabrikam, O=Fabrikam, C=US",
+        "BinaryName": "C:\\Program Files\\Fabrikam\\Helper\\Helper.dll",
+        "VersionLow": "0.0.0.0",
+        "VersionHigh": "*",
+        "HashSha256": null,
+        "SourceFileLength": 0,
+        "SourceFileName": "C:\\Program Files\\Fabrikam\\Helper\\Helper.dll",
+        "Application": {
+          "Id": "a6cbe029-14c1-42ec-96c6-600dd29842db",
+          "Name": "Fabrikam Browser Helper",
+          "Publisher": "CN=Fabrikam, O=Fabrikam, C=US",
+          "Version": "3.2.0",
+          "Path": "C:\\Program Files\\Fabrikam\\Helper\\Helper.dll",
+          "FileType": "Dll",
+          "SignatureStatus": "Unknown",
+          "CurrentState": "Block",
+          "RecommendedRuleType": "Path",
+          "RuleTypeUsed": "Path",
+          "Source": [
+            "Demo"
+          ],
+          "PackageFamilyName": "",
+          "IsPackagedApp": false,
+          "HashSha256": null,
+          "Notes": ""
+        }
+      }
+    ],
+    "Warnings": [
+      "DLL rule collection can increase policy maintenance and runtime evaluation cost."
+    ],
+    "BlockedApps": [
+      {
+        "Name": "Fabrikam Browser Helper",
+        "Path": "C:\\Program Files\\Fabrikam\\Helper\\Helper.dll",
+        "Publisher": "CN=Fabrikam, O=Fabrikam, C=US",
+        "PolicyType": "AppLocker",
+        "RuleType": "Path",
+        "IntendedScope": "Rule can target specific users/groups, but AppLocker is still applied as a computer policy.",
+        "ReasonForBlock": "Administrator selected Block."
+      }
+    ],
+    "BuildNotes": [
+      "Publisher rules are preferred when signatures are available.",
+      "Hash rules are used for unsigned files when a stable file sample exists.",
+      "Path rules are reserved for baseline and last-resort portability cases."
+    ],
+    "DryRun": [
+      {
+        "Name": "Contoso Payroll",
+        "Path": "C:\\Program Files\\Contoso\\Payroll\\Payroll.exe",
+        "CurrentState": "Allow",
+        "PolicyType": "AppLocker",
+        "PolicyMode": "DenyList",
+        "ExpectedOutcome": "AllowedUnlessOtherPolicyBlocks",
+        "Note": "Deny-list mode uses safe default-allow baselines plus explicit denies."
+      },
+      {
+        "Name": "Fabrikam Browser Helper",
+        "Path": "C:\\Program Files\\Fabrikam\\Helper\\Helper.dll",
+        "CurrentState": "Block",
+        "PolicyType": "AppLocker",
+        "PolicyMode": "DenyList",
+        "ExpectedOutcome": "Blocked",
+        "Note": "Deny-list mode uses safe default-allow baselines plus explicit denies."
+      },
+      {
+        "Name": "Legacy VBScript Login",
+        "Path": "C:\\ProgramData\\Contoso\\Scripts\\Login.vbs",
+        "CurrentState": "NotConfigured",
+        "PolicyType": "AppLocker",
+        "PolicyMode": "DenyList",
+        "ExpectedOutcome": "AllowedUnlessOtherPolicyBlocks",
+        "Note": "Deny-list mode uses safe default-allow baselines plus explicit denies."
+      },
+      {
+        "Name": "Wingtip Installer",
+        "Path": "C:\\Installers\\WingtipSetup.msi",
+        "CurrentState": "NotConfigured",
+        "PolicyType": "AppLocker",
+        "PolicyMode": "DenyList",
+        "ExpectedOutcome": "AllowedUnlessOtherPolicyBlocks",
+        "Note": "Deny-list mode uses safe default-allow baselines plus explicit denies."
+      },
+      {
+        "Name": "Microsoft Teams",
+        "Path": "C:\\Program Files\\WindowsApps\\MSTeams",
+        "CurrentState": "NotConfigured",
+        "PolicyType": "AppLocker",
+        "PolicyMode": "DenyList",
+        "ExpectedOutcome": "AllowedUnlessOtherPolicyBlocks",
+        "Note": "Deny-list mode uses safe default-allow baselines plus explicit denies."
+      }
+    ]
+  },
+  "LastExport": null
+}

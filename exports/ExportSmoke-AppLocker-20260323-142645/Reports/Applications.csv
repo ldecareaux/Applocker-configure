@@ -1,0 +1,6 @@
+"Id","Name","Publisher","Version","Path","FileType","SignatureStatus","CurrentState","RecommendedRuleType","RuleTypeUsed","Source","PackageFamilyName","IsPackagedApp","HashSha256","Notes"
+"5edbff84-cbc4-4953-809d-85cd1abfe218","Contoso Payroll","CN=Contoso LLC, O=Contoso LLC, C=US","6.4.1","C:\Program Files\Contoso\Payroll\Payroll.exe","Exe","Unknown","Allow","Path","Path","System.Object[]","","False",,""
+"a6cbe029-14c1-42ec-96c6-600dd29842db","Fabrikam Browser Helper","CN=Fabrikam, O=Fabrikam, C=US","3.2.0","C:\Program Files\Fabrikam\Helper\Helper.dll","Dll","Unknown","Block","Path","Path","System.Object[]","","False",,""
+"5607f777-b8c0-4282-adf7-bffdeaaf3ff2","Legacy VBScript Login","Unsigned","1.0.0","C:\ProgramData\Contoso\Scripts\Login.vbs","Script","Unknown","NotConfigured","Path","Path","System.Object[]","","False",,""
+"d4de3573-4b67-41c5-9eff-ff4c8d67962d","Wingtip Installer","Unsigned","2.0.0","C:\Installers\WingtipSetup.msi","Msi","Unknown","NotConfigured","Path","Path","System.Object[]","","False",,""
+"7c6dfde8-3600-4814-96fe-597e253ab3c0","Microsoft Teams","CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US","2401.1.0.0","C:\Program Files\WindowsApps\MSTeams","PackagedApp","Unknown","NotConfigured","Path","Path","System.Object[]","MSTeams_8wekyb3d8bbwe","True",,""

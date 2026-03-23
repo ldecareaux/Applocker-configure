@@ -1,0 +1,4 @@
+"Severity","Category","Message","Recommendation"
+"Error","Platform","This application is designed for Windows. Non-Windows hosts can only use demo data and offline editing.","Run the UI and final export on a Windows authoring workstation."
+"Warning","Privileges","The current session is not elevated. Some discovery sources and final policy deployment actions require Administrator rights.","Run PowerShell elevated for live discovery, all-user packaged app inventory, and local validation."
+"Info","AppLockerXml","AppLocker XML parsed successfully.","Proceed to test deployment in AuditOnly or a pilot OU/device group."

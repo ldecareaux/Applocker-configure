@@ -1,0 +1,97 @@
+[
+  {
+    "Id": "5edbff84-cbc4-4953-809d-85cd1abfe218",
+    "Name": "Contoso Payroll",
+    "Publisher": "CN=Contoso LLC, O=Contoso LLC, C=US",
+    "Version": "6.4.1",
+    "Path": "C:\\Program Files\\Contoso\\Payroll\\Payroll.exe",
+    "FileType": "Exe",
+    "SignatureStatus": "Unknown",
+    "CurrentState": "Allow",
+    "RecommendedRuleType": "Path",
+    "RuleTypeUsed": "Path",
+    "Source": [
+      "Demo"
+    ],
+    "PackageFamilyName": "",
+    "IsPackagedApp": false,
+    "HashSha256": null,
+    "Notes": ""
+  },
+  {
+    "Id": "a6cbe029-14c1-42ec-96c6-600dd29842db",
+    "Name": "Fabrikam Browser Helper",
+    "Publisher": "CN=Fabrikam, O=Fabrikam, C=US",
+    "Version": "3.2.0",
+    "Path": "C:\\Program Files\\Fabrikam\\Helper\\Helper.dll",
+    "FileType": "Dll",
+    "SignatureStatus": "Unknown",
+    "CurrentState": "Block",
+    "RecommendedRuleType": "Path",
+    "RuleTypeUsed": "Path",
+    "Source": [
+      "Demo"
+    ],
+    "PackageFamilyName": "",
+    "IsPackagedApp": false,
+    "HashSha256": null,
+    "Notes": ""
+  },
+  {
+    "Id": "5607f777-b8c0-4282-adf7-bffdeaaf3ff2",
+    "Name": "Legacy VBScript Login",
+    "Publisher": "Unsigned",
+    "Version": "1.0.0",
+    "Path": "C:\\ProgramData\\Contoso\\Scripts\\Login.vbs",
+    "FileType": "Script",
+    "SignatureStatus": "Unknown",
+    "CurrentState": "NotConfigured",
+    "RecommendedRuleType": "Path",
+    "RuleTypeUsed": "Path",
+    "Source": [
+      "Demo"
+    ],
+    "PackageFamilyName": "",
+    "IsPackagedApp": false,
+    "HashSha256": null,
+    "Notes": ""
+  },
+  {
+    "Id": "d4de3573-4b67-41c5-9eff-ff4c8d67962d",
+    "Name": "Wingtip Installer",
+    "Publisher": "Unsigned",
+    "Version": "2.0.0",
+    "Path": "C:\\Installers\\WingtipSetup.msi",
+    "FileType": "Msi",
+    "SignatureStatus": "Unknown",
+    "CurrentState": "NotConfigured",
+    "RecommendedRuleType": "Path",
+    "RuleTypeUsed": "Path",
+    "Source": [
+      "Demo"
+    ],
+    "PackageFamilyName": "",
+    "IsPackagedApp": false,
+    "HashSha256": null,
+    "Notes": ""
+  },
+  {
+    "Id": "7c6dfde8-3600-4814-96fe-597e253ab3c0",
+    "Name": "Microsoft Teams",
+    "Publisher": "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US",
+    "Version": "2401.1.0.0",
+    "Path": "C:\\Program Files\\WindowsApps\\MSTeams",
+    "FileType": "PackagedApp",
+    "SignatureStatus": "Unknown",
+    "CurrentState": "NotConfigured",
+    "RecommendedRuleType": "Path",
+    "RuleTypeUsed": "Path",
+    "Source": [
+      "Demo"
+    ],
+    "PackageFamilyName": "MSTeams_8wekyb3d8bbwe",
+    "IsPackagedApp": true,
+    "HashSha256": null,
+    "Notes": ""
+  }
+]

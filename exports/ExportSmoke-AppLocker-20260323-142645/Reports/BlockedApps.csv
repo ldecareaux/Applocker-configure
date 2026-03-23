@@ -1,0 +1,2 @@
+"Name","Path","Publisher","PolicyType","RuleType","IntendedScope","ReasonForBlock"
+"Fabrikam Browser Helper","C:\Program Files\Fabrikam\Helper\Helper.dll","CN=Fabrikam, O=Fabrikam, C=US","AppLocker","Path","Rule can target specific users/groups, but AppLocker is still applied as a computer policy.","Administrator selected Block."
