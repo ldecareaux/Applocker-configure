@@ -1,5 +1,6 @@
 [CmdletBinding()]
 param(
+    [Alias("SkipLauch")]
     [switch]$SkipLaunch
 )
 
@@ -31,8 +32,32 @@ function Get-ProjectRoot {
     return $PSScriptRoot
 }
 
+function Refresh-ProcessPath {
+    $machinePath = [Environment]::GetEnvironmentVariable("Path", "Machine")
+    $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+    $combined = @($machinePath, $userPath) -join ";"
+    if (-not [string]::IsNullOrWhiteSpace($combined)) {
+        $env:Path = $combined
+    }
+}
+
+function Test-PythonCommand {
+    param(
+        [string]$Executable,
+        [string[]]$PrefixArgs
+    )
+
+    try {
+        & $Executable @PrefixArgs -c "import sys; print(sys.version)" *> $null
+        return ($LASTEXITCODE -eq 0)
+    }
+    catch {
+        return $false
+    }
+}
+
 function Resolve-PythonCommand {
-    if (Test-CommandExists "py") {
+    if ((Test-CommandExists "py") -and (Test-PythonCommand -Executable "py" -PrefixArgs @("-3"))) {
         Write-Status "Python launcher found."
         return @{
             Executable = "py"
@@ -40,7 +65,7 @@ function Resolve-PythonCommand {
         }
     }
 
-    if (Test-CommandExists "python") {
+    if ((Test-CommandExists "python") -and (Test-PythonCommand -Executable "python" -PrefixArgs @())) {
         Write-Status "Python executable found."
         return @{
             Executable = "python"
@@ -91,6 +116,7 @@ function Install-Python {
         Start-Process -FilePath $downloadPath -ArgumentList $installerArgs -Wait
     }
 
+    Refresh-ProcessPath
     $resolved = Resolve-PythonCommand
     if ($null -eq $resolved) {
         Fail-Safely "Python installation did not complete successfully. Install Python 3.12+ and rerun setup.ps1."
@@ -106,10 +132,11 @@ function Invoke-Python {
 
     $exe = $PythonCommand.Executable
     $prefixArgs = @($PythonCommand.PrefixArgs)
-    Write-CommandText ($exe + " " + (($prefixArgs + $Arguments) -join " "))
+    $fullCommand = $exe + " " + (($prefixArgs + $Arguments) -join " ")
+    Write-CommandText $fullCommand
     & $exe @prefixArgs @Arguments
     if ($LASTEXITCODE -ne 0) {
-        Fail-Safely "Python command failed."
+        Fail-Safely "Python command failed with exit code ${LASTEXITCODE}: $fullCommand"
     }
 }
 
@@ -163,7 +190,7 @@ function Verify-Environment {
     )
 
     Write-Status "Verifying required Python modules."
-    $verificationCode = @"
+    $verificationCode = @'
 import importlib
 modules = ["PySide6", "psutil", "PyInstaller"]
 missing = []
@@ -175,11 +202,21 @@ for name in modules:
 if missing:
     raise SystemExit("Missing modules: " + ", ".join(missing))
 print("Environment verification passed.")
-"@
-    Write-CommandText "$VenvPython -c <verification script>"
-    & $VenvPython -c $verificationCode
-    if ($LASTEXITCODE -ne 0) {
-        Fail-Safely "Module verification failed."
+'@
+
+    $tempScript = Join-Path $env:TEMP "app_lock_configurator_verify.py"
+    try {
+        Set-Content -Path $tempScript -Value $verificationCode -Encoding UTF8
+        Write-CommandText "$VenvPython $tempScript"
+        & $VenvPython $tempScript
+        if ($LASTEXITCODE -ne 0) {
+            Fail-Safely "Module verification failed."
+        }
+    }
+    finally {
+        if (Test-Path $tempScript) {
+            Remove-Item -Path $tempScript -Force -ErrorAction SilentlyContinue
+        }
     }
 }
 
