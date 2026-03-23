@@ -162,11 +162,22 @@ function Get-ExecutableFileInventory {
     }
 
     $extensions = @('.exe', '.com', '.msi', '.ps1', '.bat', '.cmd', '.vbs', '.js', '.wsf', '.dll')
+    $includePatterns = @('*.exe', '*.com', '*.msi', '*.ps1', '*.bat', '*.cmd', '*.vbs', '*.js', '*.wsf', '*.dll')
+    $excludedPathFragments = @('\WindowsApps\', '\Package Cache\')
     $inventory = New-Object System.Collections.Generic.List[object]
 
     foreach ($root in $candidateRoots) {
         try {
-            Get-ChildItem -LiteralPath $root -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object {
+            Get-ChildItem -LiteralPath $root -Include $includePatterns -Recurse -File -ErrorAction SilentlyContinue | Where-Object {
+                $fullName = $_.FullName
+                foreach ($fragment in $excludedPathFragments) {
+                    if ($fullName.IndexOf($fragment, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) {
+                        return $false
+                    }
+                }
+
+                return $true
+            } | ForEach-Object {
                 if ($extensions -notcontains $_.Extension.ToLowerInvariant()) {
                     return
                 }

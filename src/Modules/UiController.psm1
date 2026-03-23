@@ -62,6 +62,45 @@ function Set-StatusMessage {
     Write-ApplicationLog -Message $Message -LogFile $State.Environment.LogFile
 }
 
+function Set-UiBusyState {
+    param(
+        [hashtable]$State,
+        [bool]$IsBusy,
+        [string]$StatusMessage
+    )
+
+    foreach ($controlName in @(
+        'DiscoverButton',
+        'LoadDemoButton',
+        'AllowSelectedButton',
+        'BlockSelectedButton',
+        'ResetSelectedButton',
+        'AllowAllButton',
+        'BlockAllButton',
+        'ResetAllButton',
+        'ValidateButton',
+        'ExportButton',
+        'SaveProjectButton',
+        'LoadProjectButton',
+        'RefreshBlockedButton',
+        'PolicyTypeComboBox',
+        'PolicyModeComboBox',
+        'EnforcementModeComboBox',
+        'AppLockerTargetNameTextBox',
+        'AppLockerTargetSidTextBox',
+        'WDACBasePolicyTextBox',
+        'SearchTextBox'
+    )) {
+        if ($State.Controls[$controlName]) {
+            $State.Controls[$controlName].IsEnabled = -not $IsBusy
+        }
+    }
+
+    if ($StatusMessage) {
+        Set-StatusMessage -State $State -Message $StatusMessage
+    }
+}
+
 function Sync-ProjectSettingsFromUi {
     param(
         [hashtable]$State
@@ -179,17 +218,58 @@ function Invoke-DiscoveryFromUi {
         [switch]$DemoMode
     )
 
-    $statusMessage = 'Running live discovery...'
-    if ($DemoMode) {
-        $statusMessage = 'Loading demo inventory...'
+    if ($State.ContainsKey('DiscoveryWorker') -and $State.DiscoveryWorker -and $State.DiscoveryWorker.IsBusy) {
+        Set-StatusMessage -State $State -Message 'Discovery is already running.'
+        return
     }
 
-    Set-StatusMessage -State $State -Message $statusMessage
-    $result = Get-ApplicationInventory -DemoMode:$DemoMode -LogFile $State.Environment.LogFile
-    Update-ProjectApplications -Project $State.Project -Applications $result.Applications -Summary $result.Summary | Out-Null
-    Append-Notes -State $State -Lines $result.Summary.Notes
-    Refresh-ApplicationViews -State $State
-    Set-StatusMessage -State $State -Message ('Loaded {0} applications.' -f $result.Applications.Count)
+    $statusMessage = 'Running live discovery in the background...'
+    if ($DemoMode) {
+        $statusMessage = 'Loading demo inventory in the background...'
+    }
+
+    Set-UiBusyState -State $State -IsBusy $true -StatusMessage $statusMessage
+
+    $worker = New-Object System.ComponentModel.BackgroundWorker
+    $payload = [pscustomobject]@{
+        DemoMode = [bool]$DemoMode
+        LogFile = $State.Environment.LogFile
+        ModuleRoot = Join-Path $State.RootPath 'src/Modules'
+    }
+
+    $worker.add_DoWork({
+        param($sender, $eventArgs)
+
+        $arguments = $eventArgs.Argument
+        Import-Module (Join-Path $arguments.ModuleRoot 'Common.psm1') -Force -DisableNameChecking
+        Import-Module (Join-Path $arguments.ModuleRoot 'Discovery.psm1') -Force -DisableNameChecking
+        $eventArgs.Result = Get-ApplicationInventory -DemoMode:([bool]$arguments.DemoMode) -LogFile $arguments.LogFile
+    })
+
+    $worker.add_RunWorkerCompleted({
+        param($sender, $eventArgs)
+
+        try {
+            if ($eventArgs.Error) {
+                Append-Notes -State $state -Lines @('Discovery failed:', ('- ' + $eventArgs.Error.Exception.Message))
+                Set-StatusMessage -State $state -Message 'Discovery failed.'
+                return
+            }
+
+            $result = $eventArgs.Result
+            Update-ProjectApplications -Project $state.Project -Applications $result.Applications -Summary $result.Summary | Out-Null
+            Append-Notes -State $state -Lines $result.Summary.Notes
+            Refresh-ApplicationViews -State $state
+            Set-StatusMessage -State $state -Message ('Loaded {0} applications.' -f $result.Applications.Count)
+        }
+        finally {
+            Set-UiBusyState -State $state -IsBusy $false -StatusMessage $state.Controls.StatusTextBlock.Text
+            $state.DiscoveryWorker = $null
+        }
+    })
+
+    $State.DiscoveryWorker = $worker
+    $worker.RunWorkerAsync($payload)
 }
 
 function Get-SelectedApplicationIds {
