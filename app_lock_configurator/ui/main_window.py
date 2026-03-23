@@ -24,6 +24,11 @@ from PySide6.QtWidgets import (
 
 from ..auth import AuthError, create_password_record
 from ..models import ApplicationRecord, ProcessEvent
+from ..policy_exporter import (
+    PolicyExportError,
+    export_appcontrol_policy_xml,
+    export_applocker_policy_xml,
+)
 from ..process_monitor import ProcessMonitor, normalize_executable_path
 from ..scanner import scan_installed_apps
 from .auth_dialogs import PasswordSetupDialog, UnlockDialog
@@ -120,15 +125,21 @@ class MainWindow(QMainWindow):
 
         import_action = QAction("Import Config", self)
         import_action.triggered.connect(self.import_config)
-        export_action = QAction("Export Config", self)
-        export_action.triggered.connect(self.export_config)
+        export_config_action = QAction("Export Config (JSON)", self)
+        export_config_action.triggered.connect(self.export_config)
+        export_applocker_action = QAction("Export AppLocker XML", self)
+        export_applocker_action.triggered.connect(self.export_applocker_xml)
+        export_app_control_action = QAction("Export App Control XML", self)
+        export_app_control_action.triggered.connect(self.export_app_control_xml)
         clear_logs_action = QAction("Clear Logs", self)
         clear_logs_action.triggered.connect(self.clear_logs)
         clear_unlocks_action = QAction("Clear Session Unlocks", self)
         clear_unlocks_action.triggered.connect(self.clear_session_unlocks)
 
         toolbar.addAction(import_action)
-        toolbar.addAction(export_action)
+        toolbar.addAction(export_config_action)
+        toolbar.addAction(export_applocker_action)
+        toolbar.addAction(export_app_control_action)
         toolbar.addAction(clear_logs_action)
         toolbar.addAction(clear_unlocks_action)
 
@@ -228,6 +239,63 @@ class MainWindow(QMainWindow):
         self._save_settings(show_confirmation=False)
         self.config_manager.export_to(Path(destination))
         QMessageBox.information(self, "Export Complete", f"Configuration exported to:\n{destination}")
+
+    def _collect_policy_entries(self) -> list[dict]:
+        locked_entries = self._collect_locked_entries()
+        exportable_entries = [entry for entry in locked_entries if str(entry.get("executable_path", "")).strip()]
+        if not exportable_entries:
+            raise PolicyExportError("No locked applications with executable paths are selected.")
+        return exportable_entries
+
+    def export_applocker_xml(self) -> None:
+        destination, _ = QFileDialog.getSaveFileName(
+            self,
+            "Export AppLocker XML",
+            str(self.config_path.parent / "applocker-policy.xml"),
+            "XML Files (*.xml)",
+        )
+        if not destination:
+            return
+        try:
+            self._save_settings(show_confirmation=False)
+            export_applocker_policy_xml(self._collect_policy_entries(), Path(destination))
+            self.logger.info("Exported AppLocker XML to %s", destination)
+            QMessageBox.information(
+                self,
+                "AppLocker XML Exported",
+                "AppLocker XML exported successfully.\n\n"
+                "This policy is intended for AppLocker import in Group Policy or local policy tools. "
+                "It creates OS-level deny rules and does not preserve the app's PIN-based unlock flow.",
+            )
+        except Exception as exc:
+            self._show_error(f"AppLocker XML export failed: {exc}")
+
+    def export_app_control_xml(self) -> None:
+        destination, _ = QFileDialog.getSaveFileName(
+            self,
+            "Export App Control XML",
+            str(self.config_path.parent / "appcontrol-policy.xml"),
+            "XML Files (*.xml)",
+        )
+        if not destination:
+            return
+        try:
+            self._save_settings(show_confirmation=False)
+            export_appcontrol_policy_xml(
+                self._collect_policy_entries(),
+                Path(destination),
+                policy_name="App Lock Configurator Deny Policy",
+            )
+            self.logger.info("Exported App Control XML to %s", destination)
+            QMessageBox.information(
+                self,
+                "App Control XML Exported",
+                "App Control for Business XML exported successfully.\n\n"
+                "This file is intended for WDAC/App Control for Business deployment in Intune or related Windows policy workflows. "
+                "It creates OS-level deny rules and does not preserve the app's PIN-based unlock flow.",
+            )
+        except Exception as exc:
+            self._show_error(f"App Control XML export failed: {exc}")
 
     def import_config(self) -> None:
         source, _ = QFileDialog.getOpenFileName(

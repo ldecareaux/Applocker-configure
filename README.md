@@ -13,6 +13,7 @@ On Windows, runtime data is stored in `%LOCALAPPDATA%\AppLockConfigurator\`. In 
 - `app_lock_configurator/config_manager.py`: loads, validates, saves, imports, and exports JSON configuration.
 - `app_lock_configurator/auth.py`: handles salted password hashing and verification.
 - `app_lock_configurator/process_monitor.py`: polls running processes and emits events when locked executables appear.
+- `app_lock_configurator/policy_exporter.py`: exports Group Policy AppLocker XML and generates App Control for Business XML through Microsoft ConfigCI cmdlets.
 - `app_lock_configurator/ui/main_window.py`: searchable table UI, config actions, logging pane, and unlock flow.
 - `setup.ps1`: idempotent bootstrap script for installing Python, creating the virtual environment, installing dependencies, verifying the environment, and launching the app.
 
@@ -27,11 +28,13 @@ applocker/
 │   ├── constants.py
 │   ├── logger.py
 │   ├── models.py
+│   ├── policy_exporter.py
 │   ├── process_monitor.py
 │   ├── scanner.py
 │   ├── tests/
 │   │   ├── test_auth.py
 │   │   ├── test_config_manager.py
+│   │   ├── test_policy_exporter.py
 │   │   └── test_scanner.py
 │   └── ui/
 │       ├── __init__.py
@@ -96,6 +99,12 @@ Run the core automated tests:
 .\.venv\Scripts\python.exe -m unittest discover -s app_lock_configurator/tests -v
 ```
 
+## XML Policy Export
+
+- `Export AppLocker XML` writes an AppLocker executable-rule policy that you can import into local or Group Policy AppLocker management.
+- `Export App Control XML` generates a WDAC/App Control for Business XML policy by calling the built-in Windows `ConfigCI` PowerShell cmdlets and merging the selected deny rules into Microsoft's `AllowAll.xml` example base policy.
+- These Windows policy exports do not preserve the desktop app's PIN-based unlock prompt. After import, Windows enforces the deny rules directly.
+
 ## Manual Test Checklist
 
 1. Launch the app and confirm the app list populates from registry and/or Start Menu items.
@@ -109,8 +118,10 @@ Run the core automated tests:
 9. Launch a locked app and press Cancel; confirm the target process is terminated.
 10. Launch a locked app and enter the wrong secret; confirm the target process is terminated.
 11. Export the config, delete `%LOCALAPPDATA%\AppLockConfigurator\config.json`, import the exported file, and confirm the settings return.
-12. Open the log pane, trigger success and failure cases, and confirm readable log entries are written.
-13. Add or keep a config entry for a missing executable path and confirm it is preserved instead of being silently discarded.
+12. Export AppLocker XML and confirm the file contains executable deny rules for the selected apps.
+13. Export App Control XML on Windows and confirm the file is produced without PowerShell/ConfigCI errors.
+14. Open the log pane, trigger success and failure cases, and confirm readable log entries are written.
+15. Add or keep a config entry for a missing executable path and confirm it is preserved instead of being silently discarded.
 
 ## Known Limitations
 
@@ -118,3 +129,4 @@ Run the core automated tests:
 - Common-directory scanning is intentionally conservative and may not find every executable in large or unusual installations.
 - Session unlocks are stored in memory for the lifetime of the configurator process; restarting the app clears them.
 - Some protected or elevated processes may not expose an executable path or may resist termination due to Windows permissions.
+- Exported AppLocker and App Control XML policies are OS-level enforcement artifacts. They block execution directly and cannot offer the app's interactive PIN unlock flow after deployment.
